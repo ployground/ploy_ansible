@@ -138,6 +138,15 @@ def inject_ansible_paths(ctrl=None):
     inject_ansible_paths.done = True
 
 
+def init_plugin_loader():
+    if getattr(init_plugin_loader, 'done', False):
+        return
+    from ansible.plugins import loader
+    if hasattr(loader, 'init_plugin_loader'):
+        loader.init_plugin_loader([])
+    init_plugin_loader.done = True
+
+
 def get_playbooks_directory(main_config):
     ansible_config = main_config.get('global', {}).get('ansible', {})
     default = os.path.dirname(main_config.path)
@@ -659,6 +668,7 @@ def _get_playbook(self, *args, **kwargs):
     if playbook is None and roles is None:
         return None
     skip_host_check = kwargs.pop('skip_host_check', False)
+    init_plugin_loader()
     try:
         if roles is None:
             pb = Playbook.load(playbook, variable_manager=variable_manager, loader=loader)

@@ -7,6 +7,9 @@ Changelog
 * Added support for Python 3.11 and 3.12.
   [fschulze]
 
+* Initialize the Ansible plugin loader before building plays, as required by ansible-core 2.15 and newer.
+  [kabbeck]
+
 * Made ``execnet_connection`` multiprocessing aware, which avoids repeated SSH connections.
   [fschulze]
 
