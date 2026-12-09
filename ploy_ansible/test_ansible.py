@@ -411,7 +411,28 @@ def test_vault_key_generate(ctrl, keyring, ployconf):
         'vault-password-source = ploy_ansible-test-key'])
     assert 'ploy_ansible-test-key' not in keyring.passwords
     ctrl(['./bin/ploy', 'vault-key', 'generate'])
-    assert 'ploy_ansible-test-key' in keyring.passwords
+    assert not isinstance(keyring.passwords['ploy_ansible-test-key'], bytes)
+
+
+def test_vault_key_import(ctrl, keyring, mock, ployconf):
+    ployconf.fill([
+        '[ansible]',
+        'vault-password-source = ploy_ansible-test-key'])
+    with mock.patch('subprocess.check_output') as CheckOutputMock:
+        CheckOutputMock.return_value = b"foo"
+        ctrl(['./bin/ploy', 'vault-key', 'import', 'key.gpg'])
+    assert keyring.passwords['ploy_ansible-test-key'] == "foo"
+
+
+def test_vault_key_export(ctrl, keyring, mock, ployconf):
+    ployconf.fill([
+        '[ansible]',
+        'vault-password-source = ploy_ansible-test-key'])
+    keyring.passwords['ploy_ansible-test-key'] = "foo"
+    with mock.patch('subprocess.Popen') as PopenMock:
+        PopenMock.return_value.returncode = 0
+        ctrl(['./bin/ploy', 'vault-key', 'export', 'foo@example.com'])
+    PopenMock.return_value.communicate.assert_called_with(b"foo")
 
 
 def test_vault_key_set(ctrl, getpass, keyring, ployconf):
