@@ -191,6 +191,8 @@ class KeyringSource:
         if not key:
             log.error("You can't use an empty key.")
             sys.exit(1)
+        if isinstance(key, bytes):
+            key = key.decode('ascii')
         self.keyring.set_password("ploy_ansible", self.id, key)
 
     def delete(self):
@@ -453,7 +455,7 @@ class AnsibleVaultKeyCmd(object):
         args.func(args, src)
 
     def cmd_export(self, args, src):
-        key = src.get()
+        key = src.bytes
         recipient = args.recipient
         if args.file:
             fn = args.file
